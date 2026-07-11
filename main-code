@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARCHINDUS • Outcome Orchestrator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+  
+  :root {
+    --bg: #0a0f1a;
+    --panel: #111827;
+    --accent: #00f0ff;
+    --success: #22c55e;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+  }
+  
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  
+  body {
+    background: var(--bg);
+    color: #e2e8f0;
+    font-family: 'Inter', system_ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+  }
+  
+  .header {
+    width: 100%;
+    max-width: 980px;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(17, 24, 39, 0.95);
+    border-bottom: 1px solid #1e2937;
+    z-index: 100;
+  }
+  
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  
+  .logo-text {
+    font-family: 'Space Grotesk', Inter, sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -1.5px;
+    background: linear-gradient(90deg, #00f0ff, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  
+  .logo-sub {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    margin-top: -2px;
+  }
+  
+  .stats {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+  
+  .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  
+  .stat-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: #64748b;
+    text-transform: uppercase;
+  }
+  
+  .stat-value {
+    font-size: 22px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #f1f5f9;
+  }
+  
+  .integrity-container {
+    width: 160px;
+  }
+  
+  .integrity-bar {
+    height: 8px;
+    background: #1e2937;
+    border-radius: 9999px;
+    overflow: hidden;
+    border: 1px solid #334155;
+    position: relative;
+  }
+  
+  .integrity-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #22c55e, #86efac);
+    transition: width 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
+  }
+  
+  .integrity-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #64748b;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+  }
+  
+  .main {
+    position: relative;
+    width: 100%;
+    max-width: 980px;
+    padding: 0 24px;
+    margin-top: 12px;
+  }
+  
+  canvas {
+    display: block;
+    border-radius: 16px;
+    border: 1px solid #1e2937;
+    box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+    background: #0f172a;
+    image-rendering: crisp-edges;
+  }
+  
+  .agent-bar {
+    width: 100%;
+    max-width: 980px;
+    margin-top: 16px;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+  }
+  
+  .agent-btn {
+    background: #111827;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 10px 8px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.1s cubic-bezier(0.23, 1, 0.32, 1);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.2);
+  }
+  
+  .agent-btn:hover {
+    transform: translateY(-2px);
+    border-color: #475569;
+    box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.2);
+  }
+  
+  .agent-btn:active {
+    transform: scale(0.97);
+  }
+  
+  .agent-btn.disabled {
+    opacity: 0.5;
+    pointer-events: none;
+    filter: grayscale(0.6);
+  }
+  
+  .agent-btn .icon {
+    font-size: 26px;
+    line-height: 1;
+    margin-bottom: 2px;
+  }
+  
+  .agent-btn .name {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    color: #cbd5e1;
+  }
+  
+  .agent-btn .specialty {
+    font-size: 8px;
+    font-weight: 600;
+    color: #64748b;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  
+  .cooldown-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: #00f0ff;
+    transition: width 0.05s linear;
+    box-shadow: 0 0 6px #00f0ff;
+  }
+  
+  .combo {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid #334155;
+    padding: 4px 16px;
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #00f0ff;
+    letter-spacing: 1px;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    z-index: 50;
+    box-shadow: 0 10px 10px rgb(0 0 0 / 0.3);
+  }
+  
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.92);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 200;
+    border-radius: 16px;
+    text-align: center;
+    padding: 40px 20px;
+  }
+  
+  .overlay.active {
+    display: flex;
+  }
+  
+  .overlay h2 {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: -1px;
+  }
+  
+  .overlay p {
+    color: #94a3b8;
+    font-size: 15px;
+    max-width: 320px;
+    margin-bottom: 24px;
+  }
+  
+  .btn {
+    background: #00f0ff;
+    color: #0a0f1a;
+    border: none;
+    padding: 12px 32px;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: all 0.1s ease;
+    box-shadow: 0 10px 15px -3px rgb(0 240 255 / 0.3);
+    letter-spacing: 0.5px;
+  }
+  
+  .btn:hover {
+    background: #67f6ff;
+    transform: translateY(-1px);
+  }
+  
+  .btn.secondary {
+    background: transparent;
+    color: #e2e8f0;
+    border: 1px solid #475569;
+    box-shadow: none;
+  }
+  
+  .outcome-report {
+    background: #111827;
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 28px;
+    width: 100%;
+    max-width: 420px;
+    text-align: left;
+  }
+  
+  .outcome-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #1e2937;
+    font-size: 14px;
+  }
+  
+  .outcome-row:last-child {
+    border-bottom: none;
+  }
+  
+  .outcome-label {
+    color: #64748b;
+  }
+  
+  .outcome-value {
+    font-weight: 700;
+    color: #f1f5f9;
+  }
+  
+  .agent-perf {
+    margin-top: 16px;
+    font-size: 13px;
+  }
+  
+  .perf-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  
+  .perf-bar {
+    flex: 1;
+    height: 5px;
+    background: #1e2937;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  
+  .perf-fill {
+    height: 100%;
+    background: #00f0ff;
+  }
+  
+  .instructions {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    color: #475569;
+    display: flex;
+    gap: 16px;
+    z-index: 10;
+  }
+  
+  .instructions span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  
+  .particle {
+    position: absolute;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">
+      <div>
+        <div class="logo-text">ARCHINDUS</div>
+        <div class="logo-sub">OUTCOME ORCHESTRATOR v19</div>
+      </div>
+    </div>
+    
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">WAVE</div>
+        <div class="stat-value" id="wave">01</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">OUTCOME VALUE</div>
+        <div class="stat-value" id="score">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">INTEGRITY</div>
+        <div class="integrity-container">
+          <div class="integrity-label">
+            <span>SYSTEM</span>
+            <span id="integrity-text">100</span>
+          </div>
+          <div class="integrity-bar">
+            <div class="integrity-fill" id="integrity-fill" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <button onclick="togglePause()" class="btn secondary" style="padding: 8px 18px; font-size: 13px;">PAUSE</button>
+  </div>
+  
+  <div class="main">
+    <canvas id="game" width="900" height="380"></canvas>
+    
+    <div class="combo" id="combo-display">
+      <span>COMBO</span> 
+      <span id="combo-count">x4</span>
+    </div>
+    
+    <!-- Start Overlay -->
+    <div id="start-overlay" class="overlay active" style="border-radius: 16px;">
+      <h2 style="color: #f1f5f9;">ARCHINDUS</h2>
+      <p style="margin-bottom: 8px;">Forge high-value outcomes.<br>Match the right agent to every incoming task.</p>
+      <p style="font-size: 12px; color: #475569; margin-bottom: 28px;">Specialty matches = maximum value • Keep Integrity above 0</p>
+      <button onclick="startGame()" class="btn" style="font-size: 16px; padding: 14px 42px;">BEGIN ORCHESTRATION</button>
+      <div style="margin-top: 20px; font-size: 11px; color: #475569;">Click agents to auto-deploy to highest priority matching task</div>
+    </div>
+    
+    <!-- Game Over Overlay -->
+    <div id="gameover-overlay" class="overlay" style="border-radius: 16px; padding-top: 30px;">
+      <div id="outcome-content"></div>
+      <div style="margin-top: 24px; display: flex; gap: 12px;">
+        <button onclick="restartGame()" class="btn">RUN AGAIN</button>
+        <button onclick="showStartScreen()" class="btn secondary">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="agent-bar" id="agent-bar">
+    <!-- Populated by JS -->
+  </div>
+  
+  <div class="instructions">
+    <span><strong>1-6</strong> Select agent</span>
+    <span><strong>Click agent</strong> Deploy to best target</span>
+    <span><strong>SPACE</strong> Superposition Router</span>
+  </div>
+
+<script>
+// ==================== GAME CONFIG ====================
+const WIDTH = 900;
+const HEIGHT = 380;
+const PIPELINE_Y = 170;
+const PIPELINE_START_X = 80;
+const PIPELINE_END_X = 820;
+
+let canvas, ctx;
+let gameState = 'menu'; // menu, playing, paused, gameover
+let score = 0;
+let integrity = 100;
+let wave = 1;
+let combo = 0;
+let lastResolveTime = 0;
+let totalResolved = 0;
+let totalMissed = 0;
+let agentPerformance = {};
+
+let requests = [];
+let particles = [];
+let floatTexts = [];
+let ambientParticles = [];
+let assignmentAnims = [];
+
+let lastTime = 0;
+let spawnTimer = 0;
+let nextSpawnDelay = 1400;
+let waveStartTime = 0;
+let paused = false;
+let shakeX = 0;
+let shakeY = 0;
+
+const AGENTS = [
+  { key: 'CodeMaster', name: 'CodeMaster', icon: '💻', color: '#22c55e', specialty: 'code', cooldown: 720, lastUsed: 0 },
+  { key: 'DataSage', name: 'DataSage', icon: '📊', color: '#3b82f6', specialty: 'data', cooldown: 780, lastUsed: 0 },
+  { key: 'LogicMind', name: 'LogicMind', icon: '🧠', color: '#f59e0b', specialty: 'logic', cooldown: 850, lastUsed: 0 },
+  { key: 'ArtGenius', name: 'ArtGenius', icon: '🎨', color: '#a855f7', specialty: 'art', cooldown: 900, lastUsed: 0 },
+  { key: 'FinanceBot', name: 'FinanceBot', icon: '💰', color: '#eab308', specialty: 'finance', cooldown: 750, lastUsed: 0 },
+  { key: 'OmniMind', name: 'OmniMind', icon: '✨', color: '#ec4899', specialty: 'any', cooldown: 1250, lastUsed: 0 }
+];
+
+const TASK_TYPES = ['code', 'data', 'logic', 'art', 'finance'];
+const TYPE_ICONS = {
+  code: '💻',
+  data: '📊',
+  logic: '🧠',
+  art: '🎨',
+  finance: '💰'
+};
+const TYPE_COLORS = {
+  code: '#22c55e',
+  data: '#3b82f6',
+  logic: '#f59e0b',
+  art: '#a855f7',
+  finance: '#eab308'
+};
+
+// ==================== AUDIO ====================
+let audioCtx;
+function initAudio() {
+  if (!audioCtx) {
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    } catch (e) {}
+  }
+}
+
+function playTone(freq, duration, type = 'sine', volume = 0.3, detune = 0) {
+  if (!audioCtx) return;
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const filter = audioCtx.createBiquadFilter();
+    
+    osc.type = type;
+    osc.frequency.value = freq;
+    if (detune) osc.detune.value = detune;
+    
+    filter.type = 'lowpass';
+    filter.frequency.value = 2200;
+    
+    gain.gain.value = volume;
+    
+    const now = audioCtx.currentTime;
+    gain.gain.setValueAtTime(volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    
+    osc.start(now);
+    osc.stop(now + duration + 0.05);
+  } catch (e) {}
+}
+
+function playSuccessSound(matchBonus = false) {
+  if (!audioCtx) return;
+  playTone(680, 0.12, 'sine', 0.22);
+  setTimeout(() => playTone(920, 0.18, 'sine', 0.18), 60);
+  if (matchBonus) {
+    setTimeout(() => playTone(1240, 0.22, 'triangle', 0.15), 140);
+  }
+}
+
+function playFailSound() {
+  if (!audioCtx) return;
+  playTone(140, 0.35, 'sawtooth', 0.25);
+  setTimeout(() => playTone(90, 0.45, 'sawtooth', 0.18), 80);
+}
+
+function playAssignSound() {
+  if (!audioCtx) return;
+  playTone(520, 0.06, 'square', 0.15);
+}
+
+function playSpecialSound() {
+  if (!audioCtx) return;
+  playTone(420, 0.1, 'sine', 0.2);
+  setTimeout(() => playTone(680, 0.12, 'sine', 0.18), 70);
+  setTimeout(() => playTone(980, 0.25, 'triangle', 0.12), 160);
+}
+
+// ==================== PARTICLES ====================
+function createParticles(x, y, color, count = 18, spread = 3.5) {
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 1.2 + Math.random() * spread;
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 0.8,
+      life: 26 + Math.random() * 18,
+      maxLife: 40,
+      color: color,
+      size: 2.5 + Math.random() * 2.2,
+      gravity: 0.035
+    });
+  }
+}
+
+function createSuccessBurst(x, y, color) {
+  createParticles(x, y, color, 26, 4.2);
+  // extra sparkles
+  for (let i = 0; i < 8; i++) {
+    particles.push({
+      x, y,
+      vx: (Math.random() - 0.5) * 5.5,
+      vy: (Math.random() - 0.5) * 4 - 1.5,
+      life: 18,
+      maxLife: 18,
+      color: '#ffffff',
+      size: 1.8,
+      gravity: 0.02
+    });
+  }
+}
+
+function createMissExplosion(x, y) {
+  createParticles(x, y, '#ef4444', 32, 5);
+  for (let i = 0; i < 12; i++) {
+    particles.push({
+      x, y,
+      vx: (Math.random() - 0.5) * 7,
+      vy: (Math.random() - 0.5) * 5 - 2,
+      life: 32,
+      maxLife: 32,
+      color: '#f87171',
+      size: 3.5,
+      gravity: 0.06
+    });
+  }
+}
+
+function updateParticles(dt) {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += p.gravity || 0.03;
+    p.life -= dt * 60;
+    p.vx *= 0.985;
+    p.vy *= 0.985;
+    
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+}
+
+function drawParticles() {
+  ctx.shadowBlur = 0;
+  for (const p of particles) {
+    const alpha = Math.max(0, p.life / p.maxLife);
+    ctx.globalAlpha = alpha * 0.9;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size * (0.6 + alpha * 0.4), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ==================== FLOATING TEXT ====================
+function addFloatText(x, y, text, color = '#22c55e') {
+  floatTexts.push({
+    x, y,
+    text,
+    color,
+    life: 52,
+    vy: -1.6
+  });
+}
+
+function updateFloatTexts(dt) {
+  for (let i = floatTexts.length - 1; i >= 0; i--) {
+    const t = floatTexts[i];
+    t.y += t.vy;
+    t.life -= dt * 60;
+    t.vy *= 0.96;
+    if (t.life <= 0) floatTexts.splice(i, 1);
+  }
+}
+
+function drawFloatTexts() {
+  ctx.font = '700 15px Inter, system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  for (const t of floatTexts) {
+    const alpha = Math.max(0.1, t.life / 52);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = t.color;
+    ctx.fillText(t.text, t.x, t.y);
+  }
+  ctx.globalAlpha = 1;
+  ctx.textAlign = 'left';
+}
+
+// ==================== REQUESTS ====================
+function spawnRequest() {
+  const type = TASK_TYPES[Math.floor(Math.random() * TASK_TYPES.length)];
+  const isElite = Math.random() < (0.12 + wave * 0.03);
+  
+  requests.push({
+    id: Date.now() + Math.random(),
+    x: PIPELINE_START_X,
+    y: PIPELINE_Y + (Math.random() - 0.5) * 18,
+    type: type,
+    progress: 0,
+    speed: 0.00072 + (wave - 1) * 0.00009 + (isElite ? 0.00008 : 0),
+    size: isElite ? 22 : 18,
+    value: isElite ? 280 : 160,
+    isElite: isElite,
+    createdAt: Date.now()
+  });
+}
+
+function updateRequests(dt) {
+  const speedMultiplier = 1 + (wave - 1) * 0.08;
+  
+  for (let i = requests.length - 1; i >= 0; i--) {
+    const req = requests[i];
+    req.progress += req.speed * dt * 60 * speedMultiplier;
+    req.x = PIPELINE_START_X + req.progress * (PIPELINE_END_X - PIPELINE_START_X);
+    
+    // slight vertical bob
+    req.y = PIPELINE_Y + Math.sin(Date.now() / 280 + req.id) * 6;
+    
+    if (req.progress >= 1) {
+      // MISS
+      totalMissed++;
+      const damage = req.isElite ? 22 : 13;
+      integrity = Math.max(0, integrity - damage);
+      createMissExplosion(req.x, req.y);
+      addFloatText(req.x, req.y - 25, 'BREACH', '#ef4444');
+      playFailSound();
+      triggerShake(7);
+      combo = 0;
+      requests.splice(i, 1);
+    }
+  }
+}
+
+function drawRequests() {
+  for (const req of requests) {
+    const alpha = 0.85 + Math.sin(Date.now() / 180) * 0.15;
+    const urgency = Math.max(0, (req.progress - 0.65) * 2.8);
+    
+    // glow
+    ctx.shadowColor = TYPE_COLORS[req.type];
+    ctx.shadowBlur = 14 + urgency * 10;
+    
+    // main body
+    ctx.fillStyle = TYPE_COLORS[req.type];
+    ctx.beginPath();
+    ctx.ellipse(req.x, req.y, req.size * 0.95, req.size * 0.72, 0, 0, Math.PI * 2);
+    ctx.fill();
+    
+    ctx.shadowBlur = 0;
+    
+    // inner highlight
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.beginPath();
+    ctx.ellipse(req.x - 3, req.y - 3, req.size * 0.45, req.size * 0.32, 0, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // icon
+    ctx.font = req.isElite ? '20px sans-serif' : '17px sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.fillText(TYPE_ICONS[req.type], req.x, req.y + 6);
+    
+    // elite ring
+    if (req.isElite) {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(req.x, req.y, req.size + 4, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    
+    // urgency indicator
+    if (urgency > 0.3) {
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(req.x, req.y, req.size + 7 + Math.sin(Date.now()/120)*2, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+  ctx.textAlign = 'left';
+}
+
+// ==================== AGENTS ====================
+function createAgentButtons() {
+  const container = document.getElementById('agent-bar');
+  container.innerHTML = '';
+  
+  AGENTS.forEach((agent, index) => {
+    const btn = document.createElement('div');
+    btn.className = 'agent-btn';
+    btn.innerHTML = `
+      <div class="icon">${agent.icon}</div>
+      <div class="name">${agent.name}</div>
+      <div class="specialty">${agent.specialty === 'any' ? 'MULTI' : agent.specialty.toUpperCase()}</div>
+      <div class="cooldown-bar" id="cooldown-${agent.key}" style="width:0%"></div>
+    `;
+    
+    btn.onclick = () => {
+      if (gameState !== 'playing') return;
+      initAudio();
+      deployAgent(agent.key);
+    };
+    
+    // keyboard support hint
+    btn.setAttribute('data-key', index + 1);
+    
+    container.appendChild(btn);
+  });
+}
+
+function updateCooldowns() {
+  const now = Date.now();
+  AGENTS.forEach(agent => {
+    const bar = document.getElementById(`cooldown-${agent.key}`);
+    if (!bar) return;
+    
+    const elapsed = now - agent.lastUsed;
+    const progress = Math.min(1, elapsed / agent.cooldown);
+    bar.style.width = `${(1 - progress) * 100}%`;
+    bar.style.background = progress >= 1 ? '#00f0ff' : '#64748b';
+    
+    const btn = bar.parentElement;
+    if (progress >= 1) {
+      btn.classList.remove('disabled');
+    } else {
+      btn.classList.add('disabled');
+    }
+  });
+}
+
+function deployAgent(agentKey) {
+  const agent = AGENTS.find(a => a.key === agentKey);
+  if (!agent) return;
+  
+  const now = Date.now();
+  if (now - agent.lastUsed < agent.cooldown) return;
+  
+  // find best request for this agent
+  let bestReq = null;
+  let bestScore = -999;
+  
+  for (const req of requests) {
+    let matchScore = 0;
+    if (agent.specialty === 'any') {
+      matchScore = 185;
+    } else if (req.type === agent.specialty) {
+      matchScore = 260;
+    } else {
+      matchScore = 45;
+    }
+    
+    const urgency = req.progress * 190;
+    const total = matchScore + urgency;
+    
+    if (total > bestScore) {
+      bestScore = total;
+      bestReq = req;
+    }
+  }
+  
+  if (!bestReq) {
+    // no target feedback
+    const btn = document.getElementById(`cooldown-${agent.key}`).parentElement;
+    btn.style.transition = 'none';
+    btn.style.transform = 'translateY(-1px)';
+    setTimeout(() => {
+      if (btn) btn.style.transform = '';
+    }, 120);
+    return;
+  }
+  
+  // resolve
+  agent.lastUsed = now;
+  
+  const matchBonus = (agent.specialty === 'any' && bestReq.type) || bestReq.type === agent.specialty;
+  const base = bestReq.value;
+  const urgencyBonus = Math.floor(bestReq.progress * 145);
+  const matchBonusPoints = matchBonus ? 195 : 35;
+  
+  let points = base + urgencyBonus + matchBonusPoints;
+  
+  // combo
+  const timeSinceLast = now - lastResolveTime;
+  if (timeSinceLast < 1350 && combo > 0) {
+    combo++;
+  } else {
+    combo = 1;
+  }
+  lastResolveTime = now;
+  
+  const comboMultiplier = Math.min(2.8, 1 + (combo - 1) * 0.22);
+  points = Math.floor(points * comboMultiplier);
+  
+  score += points;
+  totalResolved++;
+  
+  // track performance
+  if (!agentPerformance[agent.key]) agentPerformance[agent.key] = { resolved: 0, points: 0 };
+  agentPerformance[agent.key].resolved++;
+  agentPerformance[agent.key].points += points;
+  
+  // remove request
+  const index = requests.indexOf(bestReq);
+  if (index > -1) requests.splice(index, 1);
+  
+  // juice
+  createSuccessBurst(bestReq.x, bestReq.y, TYPE_COLORS[bestReq.type]);
+  addFloatText(bestReq.x, bestReq.y - 32, `+${points}`, matchBonus ? '#00f0ff' : '#22c55e');
+  
+  if (matchBonus) {
+    addFloatText(bestReq.x + 18, bestReq.y + 22, 'MATCH', '#67f6ff');
+  }
+  
+  playSuccessSound(matchBonus);
+  triggerShake(matchBonus ? 2.5 : 1);
+  
+  // assignment animation from bottom
+  const agentIndex = AGENTS.findIndex(a => a.key === agentKey);
+  const fromX = 110 + agentIndex * 132;
+  const fromY = HEIGHT - 25;
+  
+  assignmentAnims.push({
+    fromX, fromY,
+    toX: bestReq.x,
+    toY: bestReq.y,
+    progress: 0,
+    color: agent.color,
+    icon: agent.icon,
+    life: 18
+  });
+  
+  // update UI
+  document.getElementById('score').textContent = score.toLocaleString();
+  updateComboDisplay();
+  
+  // slight integrity recovery on good plays
+  if (matchBonus && integrity < 100) {
+    integrity = Math.min(100, integrity + 1.5);
+  }
+}
+
+function triggerSuperpositionRouter() {
+  if (gameState !== 'playing' || requests.length === 0) return;
+  
+  initAudio();
+  playSpecialSound();
+  
+  const sorted = [...requests].sort((a, b) => b.progress - a.progress);
+  let resolvedCount = 0;
+  
+  for (let i = 0; i < Math.min(3, sorted.length); i++) {
+    const req = sorted[i];
+    // pick best agent for this request
+    let bestAgent = AGENTS[0];
+    let bestVal = -1;
+    
+    for (const agent of AGENTS) {
+      let val = (agent.specialty === req.type || agent.specialty === 'any') ? 100 : 30;
+      val += (Date.now() - agent.lastUsed > agent.cooldown * 0.6) ? 40 : 0;
+      if (val > bestVal) {
+        bestVal = val;
+        bestAgent = agent;
+      }
+    }
+    
+    const now = Date.now();
+    if (now - bestAgent.lastUsed >= bestAgent.cooldown * 0.65) {
+      bestAgent.lastUsed = now;
+      
+      const match = bestAgent.specialty === 'any' || bestAgent.specialty === req.type;
+      let points = req.value + Math.floor(req.progress * 120) + (match ? 170 : 40);
+      
+      score += points;
+      totalResolved++;
+      
+      if (!agentPerformance[bestAgent.key]) agentPerformance[bestAgent.key] = { resolved: 0, points: 0 };
+      agentPerformance[bestAgent.key].resolved++;
+      agentPerformance[bestAgent.key].points += points;
+      
+      const idx = requests.indexOf(req);
+      if (idx > -1) requests.splice(idx, 1);
+      
+      createSuccessBurst(req.x, req.y, TYPE_COLORS[req.type]);
+      addFloatText(req.x, req.y - 28, `+${points}`, '#67f6ff');
+      
+      const agentIndex = AGENTS.findIndex(a => a.key === bestAgent.key);
+      assignmentAnims.push({
+        fromX: 110 + agentIndex * 132,
+        fromY: HEIGHT - 25,
+        toX: req.x,
+        toY: req.y,
+        progress: 0,
+        color: bestAgent.color,
+        icon: bestAgent.icon,
+        life: 16
+      });
+      
+      resolvedCount++;
+    }
+  }
+  
+  if (resolvedCount > 0) {
+    document.getElementById('score').textContent = score.toLocaleString();
+    updateComboDisplay();
+    triggerShake(4);
+    addFloatText(WIDTH / 2, 80, 'SUPERPOSITION ROUTER', '#a78bfa');
+  }
+}
+
+// ==================== DRAW ====================
+function drawBackground() {
+  // dark grid
+  ctx.strokeStyle = '#1e2937';
+  ctx.lineWidth = 1;
+  for (let x = 40; x < WIDTH; x += 38) {
+    ctx.beginPath();
+    ctx.moveTo(x, 20);
+    ctx.lineTo(x, HEIGHT - 20);
+    ctx.stroke();
+  }
+  for (let y = 30; y < HEIGHT; y += 32) {
+    ctx.beginPath();
+    ctx.moveTo(20, y);
+    ctx.lineTo(WIDTH - 20, y);
+    ctx.stroke();
+  }
+  
+  // pipeline
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 38;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(PIPELINE_START_X - 25, PIPELINE_Y);
+  ctx.lineTo(PIPELINE_END_X + 25, PIPELINE_Y);
+  ctx.stroke();
+  
+  // inner pipeline glow
+  ctx.strokeStyle = '#1e2937';
+  ctx.lineWidth = 22;
+  ctx.beginPath();
+  ctx.moveTo(PIPELINE_START_X - 15, PIPELINE_Y);
+  ctx.lineTo(PIPELINE_END_X + 15, PIPELINE_Y);
+  ctx.stroke();
+  
+  // data flow lines
+  ctx.strokeStyle = 'rgba(0, 240, 255, 0.15)';
+  ctx.lineWidth = 2;
+  const flowOffset = (Date.now() / 420) % 42;
+  for (let i = -1; i < 8; i++) {
+    const lx = PIPELINE_START_X + ((i * 42) + flowOffset) % (PIPELINE_END_X - PIPELINE_START_X + 80);
+    ctx.beginPath();
+    ctx.moveTo(lx, PIPELINE_Y - 12);
+    ctx.lineTo(lx + 18, PIPELINE_Y + 12);
+    ctx.stroke();
+  }
+  
+  // labels
+  ctx.fillStyle = '#475569';
+  ctx.font = '700 11px Inter, system-ui, sans-serif';
+  ctx.fillText('INGRESS', PIPELINE_START_X - 30, PIPELINE_Y - 38);
+  ctx.fillText('OBJECTIVE CORE', PIPELINE_END_X - 55, PIPELINE_Y - 38);
+  
+  // core
+  const corePulse = 6 + Math.sin(Date.now() / 280) * 3;
+  ctx.shadowColor = '#00f0ff';
+  ctx.shadowBlur = 18;
+  ctx.fillStyle = '#0ea5e9';
+  ctx.beginPath();
+  ctx.arc(PIPELINE_END_X + 35, PIPELINE_Y, 19 + corePulse * 0.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  
+  ctx.fillStyle = '#bae6fd';
+  ctx.beginPath();
+  ctx.arc(PIPELINE_END_X + 35, PIPELINE_Y, 11, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawAmbientParticles() {
+  ctx.shadowBlur = 0;
+  for (let i = ambientParticles.length - 1; i >= 0; i--) {
+    const p = ambientParticles[i];
+    p.x += p.speed;
+    if (p.x > WIDTH + 10) p.x = -10;
+    
+    ctx.globalAlpha = p.alpha * 0.6;
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(p.x, p.y, p.size, 1);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawAssignmentAnims() {
+  for (let i = assignmentAnims.length - 1; i >= 0; i--) {
+    const anim = assignmentAnims[i];
+    anim.progress += 0.085;
+    anim.life--;
+    
+    if (anim.progress >= 1 || anim.life <= 0) {
+      assignmentAnims.splice(i, 1);
+      continue;
+    }
+    
+    const x = anim.fromX + (anim.toX - anim.fromX) * anim.progress;
+    const y = anim.fromY + (anim.toY - anim.fromY) * anim.progress;
+    
+    ctx.shadowColor = anim.color;
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = anim.color;
+    ctx.font = '18px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(anim.icon, x, y);
+    ctx.shadowBlur = 0;
+    
+    // trail
+    ctx.strokeStyle = anim.color;
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.4 * (1 - anim.progress);
+    ctx.beginPath();
+    ctx.moveTo(anim.fromX, anim.fromY);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+}
+
+function draw() {
+  ctx.save();
+  ctx.translate(shakeX, shakeY);
+  
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  
+  drawBackground();
+  drawAmbientParticles();
+  drawRequests();
+  drawParticles();
+  drawFloatTexts();
+  drawAssignmentAnims();
+  
+  // bottom agent glow line
+  ctx.strokeStyle = 'rgba(0, 240, 255, 0.08)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(60, HEIGHT - 52);
+  ctx.lineTo(WIDTH - 60, HEIGHT - 52);
+  ctx.stroke();
+  
+  ctx.restore();
+}
+
+// ==================== GAME LOOP ====================
+function update(dt) {
+  if (gameState !== 'playing' || paused) return;
+  
+  updateRequests(dt);
+  updateParticles(dt);
+  updateFloatTexts(dt);
+  updateCooldowns();
+  
+  // spawn logic
+  spawnTimer += dt * 1000;
+  if (spawnTimer > nextSpawnDelay) {
+    spawnRequest();
+    spawnTimer = 0;
+    
+    // occasional extra spawn on higher waves
+    if (wave >= 3 && Math.random() < 0.45) {
+      setTimeout(() => {
+        if (gameState === 'playing' && !paused) spawnRequest();
+      }, 280);
+    }
+  }
+  
+  // ramp difficulty
+  if (requests.length > 7 + wave) {
+    // too many on screen, increase speed slightly
+    requests.forEach(r => r.speed *= 1.015);
+  }
+  
+  // check win condition (wave complete)
+  const timeSinceWaveStart = Date.now() - waveStartTime;
+  if (timeSinceWaveStart > 24000 + wave * 2800 && requests.length === 0) {
+    completeWave();
+  }
+  
+  // game over
+  if (integrity <= 0) {
+    endGame();
+  }
+  
+  // update integrity bar
+  const fill = document.getElementById('integrity-fill');
+  const text = document.getElementById('integrity-text');
+  fill.style.width = `${integrity}%`;
+  text.textContent = Math.floor(integrity);
+  
+  if (integrity < 35) {
+    fill.style.background = 'linear-gradient(90deg, #ef4444, #f87171)';
+  } else if (integrity < 65) {
+    fill.style.background = 'linear-gradient(90deg, #f59e0b, #fbbf24)';
+  } else {
+    fill.style.background = 'linear-gradient(90deg, #22c55e, #86efac)';
+  }
+}
+
+function gameLoop(timestamp = 0) {
+  if (!lastTime) lastTime = timestamp;
+  const dt = Math.min((timestamp - lastTime) / 1000, 0.1);
+  lastTime = timestamp;
+  
+  update(dt);
+  draw();
+  
+  // decay shake
+  shakeX *= 0.82;
+  shakeY *= 0.82;
+  if (Math.abs(shakeX) < 0.3) shakeX = 0;
+  if (Math.abs(shakeY) < 0.3) shakeY = 0;
+  
+  if (gameState === 'playing' && !paused) {
+    requestAnimationFrame(gameLoop);
+  }
+}
+
+function triggerShake(amount) {
+  shakeX = (Math.random() - 0.5) * amount * 1.8;
+  shakeY = (Math.random() - 0.5) * amount * 1.1;
+}
+
+// ==================== WAVE / GAME FLOW ====================
+function startWave() {
+  requests = [];
+  particles = [];
+  floatTexts = [];
+  assignmentAnims = [];
+  spawnTimer = 0;
+  waveStartTime = Date.now();
+  
+  nextSpawnDelay = Math.max(680, 1450 - wave * 95);
+  
+  // initial spawns
+  const initialCount = Math.min(3 + Math.floor(wave / 2), 5);
+  for (let i = 0; i < initialCount; i++) {
+    setTimeout(() => {
+      if (gameState === 'playing' && !paused) spawnRequest();
+    }, i * 260);
+  }
+  
+  // extra threat on higher waves
+  if (wave >= 4) {
+    setTimeout(() => {
+      if (gameState === 'playing' && !paused && requests.length < 6) {
+        const req = {
+          id: Date.now(),
+          x: PIPELINE_START_X,
+          y: PIPELINE_Y,
+          type: TASK_TYPES[Math.floor(Math.random() * TASK_TYPES.length)],
+          progress: 0,
+          speed: 0.00095,
+          size: 21,
+          value: 310,
+          isElite: true,
+          createdAt: Date.now()
+        };
+        requests.push(req);
+      }
+    }, 1800);
+  }
+  
+  document.getElementById('wave').textContent = wave.toString().padStart(2, '0');
+}
+
+function completeWave() {
+  paused = true;
+  gameState = 'paused';
+  
+  const bonus = Math.floor(integrity * 3.2) + wave * 85;
+  score += bonus;
+  document.getElementById('score').textContent = score.toLocaleString();
+  
+  addFloatText(WIDTH / 2, 95, `WAVE ${wave} COMPLETE +${bonus}`, '#67f6ff');
+  
+  setTimeout(() => {
+    if (gameState !== 'playing') {
+      wave++;
+      paused = false;
+      gameState = 'playing';
+      startWave();
+      requestAnimationFrame(gameLoop);
+    }
+  }, 1650);
+}
+
+function endGame() {
+  gameState = 'gameover';
+  paused = true;
+  
+  const efficiency = totalResolved > 0 ? Math.floor((totalResolved / (totalResolved + totalMissed)) * 100) : 0;
+  const avgValue = totalResolved > 0 ? Math.floor(score / totalResolved) : 0;
+  
+  let html = `
+    <h2 style="color:#f1f5f9; margin-bottom:4px;">MISSION DEBRIEF</h2>
+    <p style="color:#64748b; font-size:13px; margin-bottom:18px;">Outcome Ledger • Wave ${wave}</p>
+    
+    <div class="outcome-report">
+      <div class="outcome-row">
+        <span class="outcome-label">FINAL OUTCOME VALUE</span>
+        <span class="outcome-value" style="font-size:21px;">${score.toLocaleString()}</span>
+      </div>
+      <div class="outcome-row">
+        <span class="outcome-label">TASKS RESOLVED</span>
+        <span class="outcome-value">${totalResolved}</span>
+      </div>
+      <div class="outcome-row">
+        <span class="outcome-label">EFFICIENCY</span>
+        <span class="outcome-value">${efficiency}%</span>
+      </div>
+      <div class="outcome-row">
+        <span class="outcome-label">AVG VALUE PER TASK</span>
+        <span class="outcome-value">${avgValue}</span>
+      </div>
+      <div class="outcome-row">
+        <span class="outcome-label">SYSTEM INTEGRITY</span>
+        <span class="outcome-value" style="color:${integrity > 40 ? '#22c55e' : '#ef4444'}">${Math.floor(integrity)}%</span>
+      </div>
+    </div>
+  `;
+  
+  if (Object.keys(agentPerformance).length > 0) {
+    html += `<div class="agent-perf"><div style="font-size:11px; color:#64748b; margin-bottom:6px; font-weight:700;">AGENT PERFORMANCE</div>`;
+    
+    Object.keys(agentPerformance).forEach(key => {
+      const perf = agentPerformance[key];
+      const pct = Math.min(100, Math.floor((perf.points / (score || 1)) * 100));
+      html += `
+        <div class="perf-row">
+          <span style="width:78px; font-size:12px;">${key}</span>
+          <div class="perf-bar"><div class="perf-fill" style="width:${pct}%"></div></div>
+          <span style="width:42px; text-align:right; font-size:12px; font-weight:700;">${perf.resolved}</span>
+        </div>
+      `;
+    });
+    html += `</div>`;
+  }
+  
+  document.getElementById('outcome-content').innerHTML = html;
+  document.getElementById('gameover-overlay').classList.add('active');
+  
+  // save high score attempt
+  try {
+    const best = parseInt(localStorage.getItem('archindus_best') || '0');
+    if (score > best) {
+      localStorage.setItem('archindus_best', score);
+    }
+  } catch(e) {}
+}
+
+// ==================== INPUT ====================
+function setupInput() {
+  // keyboard
+  document.addEventListener('keydown', (e) => {
+    if (gameState !== 'playing' || paused) {
+      if (e.key.toLowerCase() === 'r' && gameState === 'gameover') {
+        restartGame();
+      }
+      return;
+    }
+    
+    if (e.key === ' ') {
+      e.preventDefault();
+      triggerSuperpositionRouter();
+    }
+    
+    if (e.key === 'p' || e.key === 'P') {
+      togglePause();
+    }
+    
+    // number keys
+    const num = parseInt(e.key);
+    if (num >= 1 && num <= 6) {
+      const agent = AGENTS[num - 1];
+      if (agent) deployAgent(agent.key);
+    }
+  });
+  
+  // click on canvas does nothing special (auto target is better)
+  canvas.addEventListener('click', () => {
+    if (gameState === 'playing' && !paused) {
+      // could add manual priority click later
+    }
+  });
+  
+  // prevent context menu on right click
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+}
+
+function togglePause() {
+  if (gameState !== 'playing') return;
+  
+  paused = !paused;
+  const overlay = document.getElementById('start-overlay');
+  
+  if (paused) {
+    overlay.style.display = 'flex';
+    overlay.innerHTML = `
+      <h2 style="color:#f1f5f9;">PAUSED</h2>
+      <p>Press P to resume</p>
+      <button onclick="togglePause()" class="btn" style="margin-top:12px;">RESUME</button>
+    `;
+    overlay.classList.add('active');
+  } else {
+    overlay.style.display = 'none';
+    overlay.classList.remove('active');
+    lastTime = 0;
+    requestAnimationFrame(gameLoop);
+  }
+}
+
+// ==================== INIT / START ====================
+function initGame() {
+  canvas = document.getElementById('game');
+  ctx = canvas.getContext('2d', { alpha: true });
+  
+  createAgentButtons();
+  setupInput();
+  
+  // ambient data particles
+  for (let i = 0; i < 26; i++) {
+    ambientParticles.push({
+      x: Math.random() * WIDTH,
+      y: PIPELINE_Y + (Math.random() - 0.5) * 26,
+      speed: 0.6 + Math.random() * 1.1,
+      size: Math.random() * 1.6 + 0.6,
+      alpha: 0.3 + Math.random() * 0.4
+    });
+  }
+  
+  // initial UI
+  document.getElementById('score').textContent = '0';
+  document.getElementById('wave').textContent = '01';
+  document.getElementById('integrity-fill').style.width = '100%';
+  document.getElementById('integrity-text').textContent = '100';
+  
+  // show start
+  showStartScreen();
+}
+
+function showStartScreen() {
+  gameState = 'menu';
+  const startOverlay = document.getElementById('start-overlay');
+  const gameoverOverlay = document.getElementById('gameover-overlay');
+  
+  gameoverOverlay.classList.remove('active');
+  startOverlay.style.display = 'flex';
+  startOverlay.classList.add('active');
+  
+  startOverlay.innerHTML = `
+    <h2 style="color:#f1f5f9; margin-bottom:2px;">ARCHINDUS</h2>
+    <div style="color:#64748b; font-size:12px; margin-bottom:12px; letter-spacing:1px;">OUTCOME ORCHESTRATOR v19</div>
+    <p style="max-width:280px; margin-bottom:6px;">Deploy specialized agents to resolve incoming tasks before they reach the Objective Core.</p>
+    <p style="font-size:12px; color:#475569; margin-bottom:22px;">Specialty matches generate maximum Outcome Value.</p>
+    <button onclick="startGame()" class="btn" style="font-size:15px; padding:13px 38px;">BEGIN ORCHESTRATION</button>
+    <div style="margin-top:18px; font-size:10px; color:#334155;">Try to survive as many waves as possible</div>
+  `;
+}
+
+function startGame() {
+  const startOverlay = document.getElementById('start-overlay');
+  startOverlay.classList.remove('active');
+  startOverlay.style.display = 'none';
+  
+  // reset state
+  score = 0;
+  integrity = 100;
+  wave = 1;
+  combo = 0;
+  totalResolved = 0;
+  totalMissed = 0;
+  agentPerformance = {};
+  requests = [];
+  particles = [];
+  floatTexts = [];
+  assignmentAnims = [];
+  spawnTimer = 0;
+  
+  AGENTS.forEach(a => a.lastUsed = 0);
+  
+  document.getElementById('score').textContent = '0';
+  document.getElementById('wave').textContent = '01';
+  document.getElementById('integrity-fill').style.width = '100%';
+  document.getElementById('integrity-text').textContent = '100';
+  document.getElementById('combo-display').style.display = 'none';
+  
+  gameState = 'playing';
+  paused = false;
+  lastTime = 0;
+  
+  initAudio();
+  startWave();
+  requestAnimationFrame(gameLoop);
+}
+
+function restartGame() {
+  document.getElementById('gameover-overlay').classList.remove('active');
+  startGame();
+}
+
+function updateComboDisplay() {
+  const el = document.getElementById('combo-display');
+  const countEl = document.getElementById('combo-count');
+  
+  if (combo >= 2) {
+    el.style.display = 'flex';
+    countEl.textContent = `x${combo}`;
+    if (combo >= 5) {
+      el.style.color = '#a78bfa';
+      el.style.borderColor = '#7c3aed';
+    } else {
+      el.style.color = '#00f0ff';
+      el.style.borderColor = '#334155';
+    }
+  } else {
+    el.style.display = 'none';
+  }
+}
+
+// Boot
+window.onload = function() {
+  initGame();
+  
+  // Easter egg: press "r" on menu to show best score if exists
+  document.addEventListener('keypress', function handler(ev) {
+    if (ev.key.toLowerCase() === 'r' && gameState === 'menu') {
+      try {
+        const best = localStorage.getItem('archindus_best');
+        if (best) {
+          const el = document.getElementById('start-overlay');
+          el.innerHTML += `<div style="margin-top:14px; font-size:11px; color:#475569;">PERSONAL BEST: <span style="color:#00f0ff; font-weight:700;">${parseInt(best).toLocaleString()}</span></div>`;
+        }
+      } catch(e){}
+      document.removeEventListener('keypress', handler);
+    }
+  });
+};
+</script>
+</body>
+</html>
